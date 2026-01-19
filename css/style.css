@@ -39,14 +39,6 @@ h1 {
     font-size: 0.9em;
 }
 
-.timestamp-success {
-    color: #28a745; 
-}
-
-.timestamp-neutral {
-    color: #6c757d; 
-}
-
 .back-link {
     display: block; 
     width: fit-content;
@@ -80,7 +72,6 @@ h1 {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    transition: transform 0.2s;
 }
 
 
@@ -106,7 +97,6 @@ h1 {
     padding: 5px 12px;
     font-size: 0.85em;
     cursor: pointer;
-    transition: background-color 0.2s;
 }
 
 .remove-btn:hover {

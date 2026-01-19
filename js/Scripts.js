@@ -1,6 +1,5 @@
 import { STRINGS } from "../lang/messages/en/Strings.js";
 
-const STORAGE_KEY = 'notes';
 
 function getCurrentTime() {
     return new Date().toLocaleTimeString();
@@ -17,9 +16,9 @@ class NoteWriter {
     }
 
     init() {
-        const storedData = localStorage.getItem(STORAGE_KEY);
-        if (storedData) {
-            this.notes = JSON.parse(storedData);
+        const data = localStorage.getItem("notes");
+        if (data) {
+            this.notes = JSON.parse(data);
             this.render();
         }
 
@@ -32,22 +31,26 @@ class NoteWriter {
 
     render() {
         this.container.innerHTML = '';
-        this.notes.forEach(note => this.createNoteElement(note));
+        this.notes.forEach(note => this.createNote(note));
     }
 
-    createNoteElement(noteObj) {
+    createNote(note) {
         const div = document.createElement('div');
         div.className = 'note-container';
 
         const textarea = document.createElement('textarea');
-        textarea.value = noteObj.content;
+        textarea.value = note.content;
+
+        textarea.oninput = () => {
+            note.content = textarea.value;
+        };
 
         const removeBtn = document.createElement('button');
         removeBtn.className = 'remove-btn';
         
         removeBtn.innerText = STRINGS.removeBtn; 
         
-        removeBtn.onclick = () => this.removeNote(noteObj.id);
+        removeBtn.onclick = () => this.removeNote(note.id);
 
         div.appendChild(textarea);
         div.appendChild(removeBtn);
@@ -57,7 +60,7 @@ class NoteWriter {
     addNote() {
         const newNote = { id: Date.now(), content: "" };
         this.notes.push(newNote);
-        this.createNoteElement(newNote);
+        this.createNote(newNote);
     }
 
     removeNote(id) {
@@ -67,7 +70,7 @@ class NoteWriter {
     }
 
     saveToStorage() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.notes));
+        localStorage.setItem("notes", JSON.stringify(this.notes));
         
         this.timeDisplay.innerText = STRINGS.storedSuccess + getCurrentTime();
     }
@@ -84,11 +87,11 @@ class NoteReader {
     }
 
     retrieveNotes() {
-        const storedData = localStorage.getItem(STORAGE_KEY);
+        const data = localStorage.getItem("notes");
         this.container.innerHTML = ''; 
 
-        if (storedData) {
-            const notes = JSON.parse(storedData);
+        if (data) {
+            const notes = JSON.parse(data);
             notes.forEach(note => {
                 const div = document.createElement('div');
                 div.className = 'note-display';
@@ -100,8 +103,8 @@ class NoteReader {
     }
 }
 
-if (document.getElementById('writer-page')) {
+if (document.getElementById('writer')) {
     new NoteWriter();
-} else if (document.getElementById('reader-page')) {
+} else if (document.getElementById('reader')) {
     new NoteReader();
 }
