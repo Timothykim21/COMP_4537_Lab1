@@ -5,6 +5,46 @@ function getCurrentTime() {
     return new Date().toLocaleTimeString();
 }
 
+class Note {
+    constructor(id, content, parentManager) {
+        this.id = id;
+        this.content = content;
+        this.parentManager = parentManager; 
+        
+        this.element = null;
+        this.textArea = null;
+        this.removeBtn = null;
+
+        this.createDOM();
+    }
+
+    createDOM() {
+        this.element = document.createElement('div');
+        this.element.className = 'note-container';
+
+        this.textArea = document.createElement('textarea');
+        this.textArea.value = this.content;
+        
+        this.textArea.addEventListener('input', (e) => {
+            this.content = e.target.value;
+        });
+
+        this.removeBtn = document.createElement('button');
+        this.removeBtn.className = 'remove-btn';
+        this.removeBtn.innerText = STRINGS.removeBtn;
+        
+        this.removeBtn.onclick = () => this.remove();
+
+        this.element.appendChild(this.textArea);
+        this.element.appendChild(this.removeBtn);
+    }
+
+    remove() {
+        this.element.remove();
+        this.parentManager.removeNote(this.id);
+    }
+}
+
 
 class NoteWriter {
     constructor() {
@@ -18,8 +58,13 @@ class NoteWriter {
     init() {
         const data = localStorage.getItem("notes");
         if (data) {
-            this.notes = JSON.parse(data);
-            this.render();
+            const notesData = JSON.parse(data);
+            
+            notesData.forEach(data => {
+                const noteCard = new Note(data.id,data.content,this);
+                this.notes.push(noteCard);
+                this.container.appendChild(noteCard.element)
+            })
         }
 
         document.getElementById('add-btn').onclick = () => this.addNote();
@@ -29,48 +74,26 @@ class NoteWriter {
         }, 2000);
     }
 
-    render() {
-        this.container.innerHTML = '';
-        this.notes.forEach(note => this.createNote(note));
-    }
-
-    createNote(note) {
-        const div = document.createElement('div');
-        div.className = 'note-container';
-
-        const textarea = document.createElement('textarea');
-        textarea.value = note.content;
-
-        textarea.oninput = () => {
-            note.content = textarea.value;
-        };
-
-        const removeBtn = document.createElement('button');
-        removeBtn.className = 'remove-btn';
-        
-        removeBtn.innerText = STRINGS.removeBtn; 
-        
-        removeBtn.onclick = () => this.removeNote(note.id);
-
-        div.appendChild(textarea);
-        div.appendChild(removeBtn);
-        this.container.appendChild(div);
-    }
-
     addNote() {
-        const newNote = { id: Date.now(), content: "" };
-        this.notes.push(newNote);
-        this.createNote(newNote);
+        const id = Date.now();
+        const noteObj = new Note(id, "", this);
+        
+        this.notes.push(noteObj);
+        this.container.appendChild(noteObj.element);
     }
 
     removeNote(id) {
         this.notes = this.notes.filter(n => n.id !== id);
-        this.render();
         this.saveToStorage();
     }
 
     saveToStorage() {
-        localStorage.setItem("notes", JSON.stringify(this.notes));
+        const dataToSave = this.notes.map(note => ({
+            id: note.id,
+            content: note.content
+        }));
+
+        localStorage.setItem("notes", JSON.stringify(dataToSave));
         
         this.timeDisplay.innerText = STRINGS.storedSuccess + getCurrentTime();
     }
